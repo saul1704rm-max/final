@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TextMind Lite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">TM</div>
+        <div>
+          <div class="brand-name">Text<span>Mind</span></div>
+          <div class="brand-sub">Chat + BeeReaders</div>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Vistas">
+        <button class="tab-btn active" data-view="chat" type="button">Chat</button>
+        <button class="tab-btn bee" data-view="bee" type="button">BeeReaders</button>
+      </nav>
+    </header>
+
+    <section class="status-bar">
+      <div class="provider-pill">
+        <span class="status-dot" id="dot-groq"></span>
+        <span>Groq</span>
+        <b id="count-groq">0/3</b>
+      </div>
+      <div class="provider-pill">
+        <span class="status-dot" id="dot-google"></span>
+        <span>Google AI</span>
+        <b id="count-google">0/3</b>
+      </div>
+      <div class="provider-pill">
+        <span class="status-dot" id="dot-openrouter"></span>
+        <span>OpenRouter</span>
+        <b id="count-openrouter">0/3</b>
+      </div>
+      <div class="request-count">Req: <b id="requestCount">0</b></div>
+      <button class="ghost-btn" id="toggleConfig" type="button">APIs</button>
+    </section>
+
+    <section class="config-panel" id="configPanel" aria-label="Configuracion de APIs">
+      <div class="panel-head">
+        <span class="pin purple"></span>
+        <span class="panel-title">API Keys</span>
+        <div class="head-actions">
+          <button class="ghost-btn compact" id="importKeysBtn" type="button">Importar</button>
+          <button class="ghost-btn compact" id="exportKeysBtn" type="button">Exportar</button>
+          <button class="ghost-btn compact danger" id="clearKeysBtn" type="button">Borrar</button>
+        </div>
+      </div>
+      <div class="key-grid" id="keyGrid"></div>
+      <input type="file" id="importKeysInput" accept="application/json" hidden />
+    </section>
+
+    <main class="view active" id="view-chat">
+      <section class="model-bar">
+        <div class="chips" data-owner="chat">
+          <button class="chip active" data-filter="auto" type="button">Todos</button>
+          <button class="chip" data-filter="groq" type="button">Groq</button>
+          <button class="chip" data-filter="google" type="button">Google</button>
+          <button class="chip" data-filter="openrouter" type="button">OpenRouter</button>
+          <button class="chip" data-filter="vision" type="button">Vision</button>
+        </div>
+        <select class="select" id="chatModel"></select>
+        <input class="custom-model" id="chatCustomModel" placeholder="modelo personalizado opcional" />
+        <button class="ghost-btn compact" id="refreshModelsChat" type="button">Actualizar gratis</button>
+        <div class="model-info" id="chatModelInfo">Solo modelos gratis.</div>
+      </section>
+
+      <div class="workspace">
+        <section class="chat-panel" id="chatDropZone">
+          <div class="messages" id="chatMessages">
+            <div class="empty-state">
+              <strong>Nuevo chat</strong>
+              <span>Listo.</span>
+            </div>
+          </div>
+
+          <div class="composer">
+            <div class="preview-row" id="imagePreviews"></div>
+            <div class="composer-row">
+              <textarea id="chatInput" class="chat-input" rows="1" placeholder="Escribe tu mensaje"></textarea>
+              <button class="primary-btn teal" id="sendChatBtn" type="button">Enviar</button>
+            </div>
+            <div class="composer-actions">
+              <label class="ghost-btn file-btn">
+                Imagen
+                <input id="imageInput" type="file" accept="image/*" multiple hidden />
+              </label>
+              <button class="ghost-btn" id="clearChatBtn" type="button">Limpiar</button>
+              <button class="ghost-btn" id="exportChatBtn" type="button">Guardar chat</button>
+              <span class="hint" id="chatHint"></span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side-stack">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="pin teal"></span>
+              <span class="panel-title">System prompt</span>
+              <button class="ghost-btn compact" id="resetSystemBtn" type="button">Reset</button>
+            </div>
+            <div class="panel-body">
+              <textarea id="systemPrompt" class="textarea mono small">Eres un asistente preciso, util y claro. Responde en espanol.</textarea>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="pin pink"></span>
+              <span class="panel-title">Presets</span>
+            </div>
+            <div class="preset-list">
+              <button class="preset-btn" data-preset="tutor" type="button">Tutor</button>
+              <button class="preset-btn" data-preset="codigo" type="button">Codigo</button>
+              <button class="preset-btn" data-preset="resumen" type="button">Resumen</button>
+              <button class="preset-btn" data-preset="vision" type="button">Vision</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="pin orange"></span>
+              <span class="panel-title">Estado</span>
+            </div>
+            <div class="stats">
+              <div>Mensajes <b id="statMessages">0</b></div>
+              <div>Imagenes <b id="statImages">0</b></div>
+              <div>Modelo <b id="statModel">-</b></div>
+              <div>Fallback <b id="statFallback">auto</b></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <main class="view" id="view-bee">
+      <section class="bee-banner">
+        <div class="bee-logo">BR</div>
+        <div>
+          <div class="bee-title">BeeReaders</div>
+          <div class="bee-sub">4 preguntas por desafio</div>
+        </div>
+      </section>
+
+      <section class="model-bar">
+        <div class="chips" data-owner="bee">
+          <button class="chip active" data-filter="auto" type="button">Todos</button>
+          <button class="chip" data-filter="groq" type="button">Groq</button>
+          <button class="chip" data-filter="google" type="button">Google</button>
+          <button class="chip" data-filter="openrouter" type="button">OpenRouter</button>
+        </div>
+        <select class="select" id="beeModel"></select>
+        <input class="custom-model" id="beeCustomModel" placeholder="modelo personalizado opcional" />
+        <button class="ghost-btn compact" id="refreshModelsBee" type="button">Actualizar gratis</button>
+        <div class="model-info" id="beeModelInfo">Solo modelos gratis.</div>
+      </section>
+
+      <div class="workspace">
+        <section class="main-stack">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="pin bee"></span>
+              <span class="panel-title">Texto</span>
+              <button class="ghost-btn compact" id="clearBeeTextBtn" type="button">Limpiar</button>
+            </div>
+            <div class="panel-body">
+              <textarea id="beeText" class="textarea" placeholder="Pega el texto del desafio"></textarea>
+              <div class="mini-stats">
+                <span>Palabras <b id="beeWords">0</b></span>
+                <span>Chars <b id="beeChars">0</b></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="pin bee"></span>
+              <span class="panel-title" id="beeQuestionTitle">Pregunta 1</span>
+            </div>
+            <div class="panel-body">
+              <textarea id="beeQuestion" class="textarea question" placeholder="Pega la pregunta con sus opciones"></textarea>
+              <div class="composer-actions">
+                <button class="mode-btn active" data-mode="fast" type="button">Rapido</button>
+                <button class="mode-btn" data-mode="explain" type="button">Explicar</button>
+                <button class="primary-btn bee" id="submitBeeBtn" type="button">Responder</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="pin bee"></span>
+              <span class="panel-title">Respuesta</span>
+              <button class="ghost-btn compact" id="copyBeeBtn" type="button" hidden>Copiar</button>
+            </div>
+            <div class="answer" id="beeAnswer">
+              <p class="placeholder">La respuesta aparecera aqui...</p>
+            </div>
+          </section>
+        </section>
+
+        <aside class="side-stack">
+          <section class="tracker">
+            <div class="tracker-title">Desafio actual</div>
+            <div class="dots" id="beeDots"></div>
+            <div class="stats">
+              <div>Progreso <b id="beeProgress">0/4</b></div>
+              <div>Modelo <b id="beeUsedModel">-</b></div>
+              <button class="primary-btn bee full" id="saveBeeBtn" type="button" hidden>Guardar</button>
+              <button class="ghost-btn full" id="resetBeeBtn" type="button">Reiniciar</button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="pin teal"></span>
+              <span class="panel-title">Historial</span>
+              <button class="ghost-btn compact danger" id="clearBeeHistoryBtn" type="button">Borrar</button>
+            </div>
+            <div class="history" id="beeHistory"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
